@@ -21,7 +21,7 @@ GridShield is monitoring-only. Never connect a deployment to a control path, and
 ### Windows PowerShell
 
 ```powershell
-Set-Location "C:\Users\bmani\OneDrive\Desktop\GridShield"
+Set-Location "C:\Users\bmani\OneDrive\Desktop\MY PROJECTS\Grid-Shield\Grid-Shield"
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -44,7 +44,7 @@ If activation is blocked, run `Set-ExecutionPolicy -Scope Process -ExecutionPoli
 ### macOS / Linux
 
 ```bash
-cd /path/to/GridShield
+cd /path/to/Grid-Shield/Grid-Shield
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip

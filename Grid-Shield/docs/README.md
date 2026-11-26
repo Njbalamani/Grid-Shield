@@ -12,11 +12,11 @@ This index is the recommended reading order for the Grid-Shield repository. The 
 
 ## 2. Ordered command path
 
-Run these from the `Grid-Shield` repository root.
+Run these from the `Grid-Shield/Grid-Shield` Django project folder inside the repository.
 
 ```powershell
 git clone https://github.com/Njbalamani/Grid-Shield.git
-Set-Location .\Grid-Shield
+Set-Location .\Grid-Shield\Grid-Shield
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
