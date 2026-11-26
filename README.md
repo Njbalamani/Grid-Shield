@@ -1,11 +1,17 @@
-# GridShield
+# Grid-Shield
 
 **AI-powered industrial control system, SCADA and smart grid security monitoring platform**
+
+**Repository:** <https://github.com/Njbalamani/Grid-Shield><br>
+**Author:** n j bala manikantan
 
 GridShield is a Django-based operations console for industrial cybersecurity. It models an OT environment (PLCs, RTUs, HMIs, gateways, sensors and SCADA servers), ingests telemetry and event data from synthetic generators, SCADA log imports, MQTT topics and network flow records, applies rule-based and machine-learning detection, and presents findings, threat detections, incidents and reports in a live dashboard.
 
 | Property | Value |
 | --- | --- |
+| Project folder | `Grid-Shield` |
+| GitHub repository | `Njbalamani/Grid-Shield` |
+| Author | n j bala manikantan |
 | Language / runtime | Python 3.12 |
 | Web framework | Django 6.1 + Django REST Framework |
 | Databases | PostgreSQL (production) / SQLite (local development default) |
@@ -14,7 +20,7 @@ GridShield is a Django-based operations console for industrial cybersecurity. It
 | Machine learning | scikit-learn Isolation Forest and Random Forest, pandas, numpy |
 | Front end | Django templates, Three.js, GSAP, Chart.js (no Bootstrap) |
 | Default mode | `simulation` |
-| License | MIT, Copyright (c) 2026 N J Bala Manikantan |
+| License | MIT, Copyright (c) 2026 n j bala manikantan |
 
 ---
 
@@ -26,18 +32,21 @@ GridShield is a Django-based operations console for industrial cybersecurity. It
 4. [Architecture](#architecture)
 5. [Data model](#data-model)
 6. [Repository structure](#repository-structure)
-7. [Installation](#installation)
-8. [Environment variables](#environment-variables)
-9. [First-use workflow](#first-use-workflow)
-10. [API overview](#api-overview)
-11. [Dashboard guide](#dashboard-guide)
-12. [AI and ML explanation](#ai-and-ml-explanation)
-13. [Testing guide](#testing-guide)
-14. [Docker deployment](#docker-deployment)
-15. [Production hardening](#production-hardening)
-16. [Troubleshooting](#troubleshooting)
-17. [Roadmap](#roadmap)
-18. [License](#license)
+7. [Command reference in order](#command-reference-in-order)
+8. [Installation](#installation)
+9. [Environment variables](#environment-variables)
+10. [First-use workflow](#first-use-workflow)
+11. [API overview](#api-overview)
+12. [Dashboard guide](#dashboard-guide)
+13. [AI and ML explanation](#ai-and-ml-explanation)
+14. [Testing guide](#testing-guide)
+15. [GitHub deployment](#github-deployment)
+16. [Docker deployment](#docker-deployment)
+17. [Production hardening](#production-hardening)
+18. [Troubleshooting](#troubleshooting)
+19. [Roadmap](#roadmap)
+20. [Author](#author)
+21. [License](#license)
 
 ---
 
@@ -54,6 +63,7 @@ The system ships with a deterministic synthetic industrial environment (`northwi
 
 Detailed references:
 
+- [Documentation index and reading order](docs/README.md)
 - [REST API reference](docs/API.md)
 - [Architecture and data flow](docs/ARCHITECTURE.md)
 - [Database schema and indexes](docs/DATABASE.md)
@@ -159,6 +169,44 @@ flowchart LR
     S --> F["Finding / Detection / Incident"]
     F --> D
     D --> J["Template context or JSON response"]
+```
+
+The detection and response lifecycle is deliberately one-way: telemetry becomes a finding, a finding becomes a risk-scored detection, and a high-risk detection may become an incident. No step writes back to field devices.
+
+```mermaid
+sequenceDiagram
+    participant SRC as Telemetry source
+    participant API as REST API / seed_demo
+    participant SVC as Validation service
+    participant RULES as Rule + ML engine
+    participant F as AnomalyFinding
+    participant D as ThreatDetection
+    participant I as SecurityIncident
+    participant U as Analyst
+
+    SRC->>API: SCADA / MQTT / network / sensor record
+    API->>SVC: normalize + validate + scope to organization
+    SVC->>RULES: analyze asset/zone/time context
+    RULES->>F: create advisory finding with evidence
+    RULES->>D: score risk with Random Forest + severity
+    D->>I: create incident when risk >= 70
+    U->>I: assign, note, resolve
+    I-->>U: timeline + audit evidence
+```
+
+### Deployment topology
+
+```mermaid
+flowchart LR
+    CLIENT["Browser / analyst / API client"] --> TLS["TLS reverse proxy"]
+    TLS --> GUNICORN["Gunicorn + WhiteNoise<br/>Grid-Shield container"]
+    GUNICORN --> POSTGRES[("PostgreSQL<br/>security records")]
+    GUNICORN --> REDIS[("Redis<br/>Celery broker/results")]
+    CELERY["Celery worker"] --> REDIS
+    CELERY --> POSTGRES
+    BROKER["Mosquitto<br/>read-only local broker"] -.->|"opt-in subscribe"| GUNICORN
+    GUNICORN --> STATIC["staticfiles / CDN"]
+    POSTGRES --> BACKUPS[("Encrypted backups")]
 ```
 
 Further detail, including sequence diagrams for ingestion, detection and incident lifecycle, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -431,42 +479,118 @@ erDiagram
 ## Repository structure
 
 ```text
-GridShield/
-├── manage.py                         Django management entry point
-├── requirements.txt                  Pinned / floored Python dependencies
-├── .env.example                      Environment template (copy to .env)
-├── .gitignore                        Excludes secrets, databases, caches, model artifacts
-├── LICENSE                           MIT license
-├── Dockerfile                        Python 3.12 / Gunicorn image
-├── docker-compose.yml                web, celery, redis, postgres, mosquitto
+Grid-Shield/
+├── manage.py                              Django management entry point
+├── requirements.txt                       Pinned / floored Python dependencies
+├── .env.example                           Environment template (copy to .env)
+├── .gitignore                             Excludes secrets, databases, caches, model artifacts
+├── LICENSE                                MIT license, author n j bala manikantan
+├── README.md                              This professional project guide
+├── Dockerfile                             Python 3.12 / Gunicorn image
+├── docker-compose.yml                     web, celery, redis, postgres, mosquitto
+├── .github/
+│   └── workflows/
+│       └── ci.yml                         Django check + migration check + tests
 ├── docker/
 │   └── mosquitto/
-│       └── mosquitto.conf            Local read-only broker listener configuration
+│       └── mosquitto.conf                 Local read-only broker listener configuration
 ├── docs/
-│   ├── API.md                        Endpoint reference with request/response examples
-│   ├── ARCHITECTURE.md               Diagrams and end-to-end data flow
-│   ├── DATABASE.md                   ER diagram, tables, constraints, indexes
-│   └── DEPLOYMENT.md                 Local, Docker and production deployment
-├── gridshield/                       Project settings, URLs, WSGI/ASGI, Celery app
+│   ├── README.md                          Documentation index and reading order
+│   ├── API.md                             Endpoint reference with request/response examples
+│   ├── ARCHITECTURE.md                    Diagrams and end-to-end data flow
+│   ├── DATABASE.md                        ER diagram, tables, constraints, indexes
+│   └── DEPLOYMENT.md                      Local, Docker and production deployment
+├── gridshield/                            Project settings, URLs, WSGI/ASGI, Celery app
 ├── apps/
-│   ├── accounts/                     Custom user, organizations, token endpoint
-│   ├── core/                         Organization, AuditLog, permissions, seed_demo
-│   ├── assets/                       Device groups, assets, relationships
-│   ├── scada/                        Events, imports, log parser, rules
-│   ├── mqtt/                         Messages, topics, subscriptions, listener
-│   ├── sensors/                      Readings, simulation, Isolation Forest
-│   ├── network/                      Flow events, simulation, rules
-│   ├── ai/                           Findings, detections, model performance, ML
-│   ├── incidents/                    Incident workflow and assignments
-│   ├── reports/                      Report generation and download
-│   └── dashboard/                    Template views, context aggregation, health
-├── datasets/                         Synthetic CSVs, generator, generated models/
-├── templates/                        Base, home, login, dashboard pages
-├── static/                           css/app.css and js/app.js
-└── db.sqlite3                        Local development database (ignored)
+│   ├── accounts/                          Custom user, organizations, token endpoint
+│   ├── core/                              Organization, AuditLog, permissions, throttling, seed/prune commands
+│   ├── assets/                            Device groups, assets, relationships, risk scoring
+│   ├── scada/                             Events, imports, log parser, rules
+│   ├── mqtt/                              Messages, topics, subscriptions, listener
+│   ├── sensors/                           Readings, simulation, Isolation Forest
+│   ├── network/                           Flow events, simulation, rules
+│   ├── ai/                                Findings, detections, ML, correlation, explainability
+│   ├── incidents/                         Incident workflow, assignments, notes, timeline
+│   ├── reports/                           Report generation and download
+│   └── dashboard/                         Template views, context aggregation, health
+├── datasets/                              Synthetic CSVs, generator, generated models/
+├── templates/                             Base, home, login, dashboard pages
+├── static/                                css/app.css and js/app.js
+└── db.sqlite3                             Local development database (ignored)
 ```
 
 The following paths are generated and should not be edited by hand: `datasets/models/` (trained model artifacts) and `staticfiles/` (collected static files).
+
+---
+
+## Command reference in order
+
+Use this as the single ordered checklist for a fresh machine. Every command is safe to copy from top to bottom.
+
+### 1. Clone and enter the project
+
+```powershell
+git clone https://github.com/Njbalamani/Grid-Shield.git
+Set-Location .\Grid-Shield
+```
+
+### 2. Create the Python environment
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 3. Configure the environment
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+### 4. Prepare the database
+
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+### 5. Build a realistic demo dataset
+
+```powershell
+python datasets/generate_synthetic_data.py
+python manage.py seed_demo
+python manage.py collectstatic --noinput
+```
+
+### 6. Verify quality and run
+
+```powershell
+python manage.py test
+python manage.py runserver
+```
+
+### 7. Operate and maintain
+
+```powershell
+python manage.py prune_data --days 90 --dry-run
+python manage.py prune_data --days 90 --confirm
+python manage.py prune_data --days 90 --confirm --include-findings --include-incidents --include-audit-logs
+```
+
+### 8. Publish changes
+
+```powershell
+git status --short --branch
+git add -A
+git commit -m "Describe the change"
+git pull --rebase origin main
+git push origin main
+```
 
 ---
 
@@ -477,7 +601,8 @@ Use Python 3.12. The commands below are ordered: run them top to bottom.
 ### Windows PowerShell
 
 ```powershell
-Set-Location "C:\Users\bmani\OneDrive\Desktop\GridShield"
+git clone https://github.com/Njbalamani/Grid-Shield.git
+Set-Location .\Grid-Shield
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -485,7 +610,7 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 notepad .env
 python manage.py check
-python manage.py makemigrations
+python manage.py makemigrations --check --dry-run
 python manage.py migrate
 python manage.py createsuperuser
 python datasets/generate_synthetic_data.py
@@ -500,7 +625,8 @@ If PowerShell blocks the virtual environment activation script, run `Set-Executi
 ### macOS / Linux
 
 ```bash
-cd /path/to/GridShield
+git clone https://github.com/Njbalamani/Grid-Shield.git
+cd Grid-Shield
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -508,7 +634,7 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ${EDITOR:-nano} .env
 python manage.py check
-python manage.py makemigrations
+python manage.py makemigrations --check --dry-run
 python manage.py migrate
 python manage.py createsuperuser
 python datasets/generate_synthetic_data.py
@@ -598,7 +724,7 @@ When `GRIDSHIELD_DEBUG=false`, Django automatically enables HTTPS redirects, sec
 
 ## API overview
 
-Authentication uses Django REST Framework token authentication or session authentication. All endpoints except `GET /api/`, `POST /api/accounts/token/`, `/`, `/login/`, `/logout/` and `/health/` require authentication.
+Authentication uses Django REST Framework token authentication or session authentication. All endpoints except `GET /api/`, `GET /api/schema/`, `POST /api/accounts/token/`, `/`, `/login/`, `/logout/` and `/health/` require authentication.
 
 | Role | Read (`GET`) | Write (`POST`/`PATCH`/`DELETE`) |
 | --- | --- | --- |
@@ -748,9 +874,49 @@ Then verify:
 
 ---
 
+## GitHub deployment
+
+The published repository is `Njbalamani/Grid-Shield`. The local project folder is `Grid-Shield`, matching the repository name.
+
+### First publication from an existing local project
+
+```powershell
+Set-Location "C:\Users\bmani\OneDrive\Desktop\MY PROJECTS\Grid-Shield"
+git remote add origin https://github.com/Njbalamani/Grid-Shield.git
+git branch -M main
+git status --short --branch
+git push -u origin main
+```
+
+### Fresh clone on another machine
+
+```powershell
+git clone https://github.com/Njbalamani/Grid-Shield.git
+Set-Location .\Grid-Shield
+python -m pip install -r requirements.txt
+python manage.py check
+python manage.py migrate
+python manage.py test
+```
+
+### Routine updates
+
+```powershell
+git status --short --branch
+git pull --rebase origin main
+git add -A
+git commit -m "Describe the change"
+git push origin main
+```
+
+Verify publication by opening <https://github.com/Njbalamani/Grid-Shield> and confirming that `README.md`, `LICENSE`, `manage.py`, `apps/`, `docs/` and `.github/workflows/ci.yml` are present on `main`.
+
+---
+
 ## Docker deployment
 
-The Compose stack defines five services: `web`, `celery`, `redis`, `postgres` and `mosquitto`. `web` and `celery` build from the included Dockerfile and read `.env` via `env_file`; Compose overrides database, broker and MQTT hosts with service names.
+The Compose stack defines five services: `web`, `celery`, `redis`, `postgres` and `mosquitto`.
+ `web` and `celery` build from the included Dockerfile and read `.env` via `env_file`; Compose overrides database, broker and MQTT hosts with service names.
 
 ```bash
 cp .env.example .env
@@ -787,7 +953,7 @@ Detailed steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - Use PostgreSQL with strong credentials, SSL (`GRIDSHIELD_DB_SSLMODE=require`), connection pooling where appropriate and encrypted backups.
 - Run Gunicorn with multiple workers behind the proxy; keep WhiteNoise for static assets or serve them from a CDN.
 - Keep Redis and Celery on a private network; restrict broker access and monitor queue depth and task failures.
-- Review the `request_organization` resolution path: ingestion endpoints accept an explicit organization identifier. If strict tenant isolation is required, enforce organization membership in a deployment-specific authorization layer before exposing the API to multiple tenants.
+- Tenant scoping is enforced in `request_organization`: admins may select an organization explicitly, while analysts and viewers are always restricted to their assigned organization. Users without an organization have no target context.
 - Keep live MQTT disabled unless required. If enabled: TLS on, credentials on, a minimal topic allow-list, broker ACLs, restricted network reachability, and no publish permissions for the GridShield client.
 - Treat findings, detections and audit logs as security records: restrict access, retain them per policy and monitor for tampering.
 - Limit uploaded SCADA log size with `GRIDSHIELD_MAX_UPLOAD_MB`, tune built-in token/analysis throttles, and apply reverse-proxy rate limits to other write endpoints.
@@ -831,6 +997,15 @@ Detailed steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 
+## Author
+
+**n j bala manikantan** — creator and maintainer of Grid-Shield.
+
+- GitHub: <https://github.com/Njbalamani>
+- Project repository: <https://github.com/Njbalamani/Grid-Shield>
+
+---
+
 ## License
 
-MIT License. Copyright (c) 2026 N J Bala Manikantan. See [LICENSE](LICENSE) for the full text.
+MIT License. Copyright (c) 2026 n j bala manikantan. See [LICENSE](LICENSE) for the full text.
