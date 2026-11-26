@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -52,3 +52,12 @@ class AccountsTests(TestCase):
         )
         self.assertEqual(response.status_code, 201)
         self.assertTrue(User.objects.filter(username="newuser", role="analyst").exists())
+
+    @override_settings(REST_FRAMEWORK={"DEFAULT_THROTTLE_RATES": {"token": "2/min", "analysis": "10/min"}})
+    def test_token_endpoint_throttles_repeated_attempts(self):
+        client = APIClient(REMOTE_ADDR="10.20.30.40")
+        statuses = [
+            client.post("/api/accounts/token/", {"username": "analyst", "password": "AnalystPass123!"}, format="json").status_code
+            for _ in range(3)
+        ]
+        self.assertEqual(statuses, [200, 200, 429])

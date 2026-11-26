@@ -1,4 +1,10 @@
+import json
+from datetime import timedelta
+from io import StringIO
+
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -8,6 +14,8 @@ from apps.assets.services import create_asset
 from apps.core.models import Organization
 from apps.core.utils import sanitize
 from apps.incidents.services import create_incident_from_finding
+from apps.sensors.models import SensorReading
+from apps.sensors.services import create_sensor_reading
 
 User = get_user_model()
 
@@ -121,3 +129,36 @@ class CoreTests(TestCase):
         client.force_authenticate(analyst)
         response = client.get("/api/search/?q=x")
         self.assertEqual(response.status_code, 400)
+
+    def test_openapi_schema_is_public_and_lists_search(self):
+        response = self.client.get("/api/schema/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("openapi", response.data)
+        self.assertIn("/api/search/", response.data["paths"])
+
+    def test_prune_data_dry_run_and_confirmed_deletion(self):
+        asset = create_asset(self.organization, "Retention Sensor", "sensor", asset_id="GS-RETENTION")
+        old_reading = create_sensor_reading(
+            self.organization,
+            asset,
+            "temperature",
+            50,
+            timestamp=timezone.now() - timedelta(days=40),
+        )
+        recent_reading = create_sensor_reading(self.organization, asset, "temperature", 51)
+
+        preview = StringIO()
+        call_command("prune_data", "--days", "30", "--dry-run", stdout=preview)
+        self.assertEqual(json.loads(preview.getvalue())["counts"]["SensorReading"], 1)
+        self.assertTrue(SensorReading.objects.filter(pk=old_reading.pk).exists())
+
+        applied = StringIO()
+        call_command("prune_data", "--days", "30", "--confirm", stdout=applied)
+        self.assertFalse(SensorReading.objects.filter(pk=old_reading.pk).exists())
+        self.assertTrue(SensorReading.objects.filter(pk=recent_reading.pk).exists())
+
+    def test_prune_data_requires_confirmation_and_valid_window(self):
+        with self.assertRaises(CommandError):
+            call_command("prune_data", "--days", "30", stdout=StringIO())
+        with self.assertRaises(CommandError):
+            call_command("prune_data", "--days", "0", "--dry-run", stdout=StringIO())

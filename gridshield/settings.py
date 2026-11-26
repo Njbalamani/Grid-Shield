@@ -132,6 +132,10 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    "DEFAULT_THROTTLE_RATES": {
+        "token": os.getenv("GRIDSHIELD_TOKEN_THROTTLE_RATE", "20/min"),
+        "analysis": os.getenv("GRIDSHIELD_ANALYSIS_THROTTLE_RATE", "10/min"),
+    },
 }
 
 CELERY_BROKER_URL = os.getenv("GRIDSHIELD_CELERY_BROKER_URL", "redis://localhost:6379/0")

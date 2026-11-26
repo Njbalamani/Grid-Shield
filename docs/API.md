@@ -5,12 +5,13 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 ## Conventions
 
 - Authentication: `Authorization: Token <key>` (preferred for scripts) or a logged-in Django session (used by the dashboard).
-- Public endpoints: `GET /api/`, `POST /api/accounts/token/`, `GET /health/`, `GET /`, `GET /login/`, `GET /logout/`.
+- Public endpoints: `GET /api/`, `GET /api/schema/`, `POST /api/accounts/token/`, `GET /health/`, `GET /`, `GET /login/`, `GET /logout/`.
 - Everything else requires an authenticated user. Roles are `admin`, `analyst`, `viewer`.
 - List endpoints use DRF page-number pagination (50 per page): `count`, `next`, `previous`, `results`.
 - Most list endpoints accept `?search=<text>` and `?ordering=<field>`; prefix a field with `-` for descending order.
 - Admins may select the target organization with `?organization=<id>` or request body `organization`; analysts and viewers are always scoped to their own organization, and users without an organization have no target context.
 - Validation errors return HTTP 400 with field-keyed arrays; permission failures return 403 `{"detail": "You do not have permission to perform this action."}`.
+- Rate limits apply to token issuance and full analysis runs; exceeding them returns HTTP 429. Defaults are configurable with `GRIDSHIELD_TOKEN_THROTTLE_RATE` and `GRIDSHIELD_ANALYSIS_THROTTLE_RATE`.
 - No endpoint sends control commands. MQTT endpoints record and analyze messages only.
 
 ### Role matrix
@@ -32,6 +33,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | Method | Path | Roles | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/api/` | Public | API index listing all endpoint groups |
+| `GET` | `/api/schema/` | Public | OpenAPI schema in JSON or browsable format |
 | `POST` | `/api/accounts/token/` | Public | Exchange username/password for an API token |
 | `GET` | `/api/accounts/me/` | Any authenticated | Current identity, role, organization, mode, MQTT flag |
 | `GET`, `POST` | `/api/accounts/users/` | Read: any; `POST`: admin | User collection |
@@ -102,6 +104,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | `POST` | `/api/ai/findings/{id}/resolve/` | Analyst/admin | Mark a finding `resolved` |
 | `GET` | `/api/ai/detections/` | Any authenticated | Risk-scored threat detections |
 | `GET` | `/api/ai/models/` | Any authenticated | Model training/performance history |
+| `GET` | `/api/ai/explain/` | Any authenticated | Ranked feature importances and latest training metrics |
 
 ### Incidents
 

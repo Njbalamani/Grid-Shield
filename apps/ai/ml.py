@@ -159,6 +159,20 @@ def load_or_train_model():
     return train_event_classifier()
 
 
+def model_feature_importance():
+    model = load_or_train_model()
+    importances = getattr(model, "feature_importances_", None)
+    if importances is None:
+        return []
+    ranked = sorted(
+        [(column, float(weight)) for column, weight in zip(FEATURE_COLUMNS, importances)],
+        key=lambda item: item[1],
+        reverse=True,
+    )
+    total = sum(weight for _, weight in ranked) or 1.0
+    return [{"feature": column, "importance": round(weight / total, 4)} for column, weight in ranked]
+
+
 def predict_event_risk(feature_values):
     model = load_or_train_model()
     frame = pd.DataFrame([{column: feature_values.get(column, 0) for column in FEATURE_COLUMNS}])

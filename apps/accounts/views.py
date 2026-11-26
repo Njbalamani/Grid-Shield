@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from apps.accounts.serializers import OrganizationSerializer, TokenRequestSerializer, UserSerializer
 from apps.core.models import Organization
 from apps.core.permissions import IsAdmin
+from apps.core.throttling import TokenBurstThrottle
 
 User = get_user_model()
 
@@ -17,6 +18,7 @@ User = get_user_model()
 class TokenView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = [TokenBurstThrottle]
 
     def post(self, request):
         serializer = TokenRequestSerializer(data=request.data)

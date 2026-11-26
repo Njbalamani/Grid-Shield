@@ -41,6 +41,7 @@ class APIRootView(APIView):
                     "reports": "/api/reports/",
                     "health": "/health/",
                     "search": "/api/search/",
+                    "schema": "/api/schema/",
                 },
             }
         )

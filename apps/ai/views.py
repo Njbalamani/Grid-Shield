@@ -4,10 +4,12 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.ai.ml import FEATURE_COLUMNS, model_feature_importance
 from apps.ai.models import AnomalyFinding, ModelPerformance, ThreatDetection
 from apps.ai.serializers import AnomalyFindingSerializer, ModelPerformanceSerializer, ThreatDetectionSerializer
 from apps.ai.services import run_anomaly_analysis, run_threat_detection
 from apps.core.permissions import IsAnalystOrAdmin, IsViewerOrReadOnly
+from apps.core.throttling import AnalysisThrottle
 from apps.core.utils import request_organization
 
 
@@ -56,8 +58,37 @@ class ModelPerformanceViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
 
 
+class ModelExplainabilityView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, format=None):
+        importances = model_feature_importance()
+        performance = ModelPerformance.objects.order_by("-trained_at").first()
+        return Response(
+            {
+                "model_name": "GridShield Event Classifier",
+                "features": FEATURE_COLUMNS,
+                "feature_importances": importances,
+                "top_feature": importances[0]["feature"] if importances else None,
+                "latest_performance": (
+                    {
+                        "accuracy": performance.accuracy,
+                        "precision": performance.precision,
+                        "recall": performance.recall,
+                        "f1_score": performance.f1_score,
+                        "dataset_size": performance.dataset_size,
+                        "trained_at": performance.trained_at,
+                    }
+                    if performance
+                    else None
+                ),
+            }
+        )
+
+
 class AnalysisView(APIView):
     permission_classes = [IsAnalystOrAdmin]
+    throttle_classes = [AnalysisThrottle]
 
     def post(self, request):
         organization = request_organization(request)

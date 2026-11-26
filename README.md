@@ -525,7 +525,16 @@ Verify the installation:
 - Dashboard: <http://127.0.0.1:8000/>
 - Health: <http://127.0.0.1:8000/health/>
 - API collections: `/api/assets/assets/` (under the `/api/assets/` prefix), `/api/ai/findings/`, `/api/incidents/incidents/`
+- OpenAPI schema: <http://127.0.0.1:8000/api/schema/>
 - Django admin: `/admin/` using the superuser created above
+
+Retention preview and pruning:
+
+```powershell
+python manage.py prune_data --days 90 --dry-run
+python manage.py prune_data --days 90 --confirm
+python manage.py prune_data --days 90 --confirm --include-findings --include-incidents --include-audit-logs
+```
 
 ---
 
@@ -560,6 +569,8 @@ All variables are read in `gridshield/settings.py`. Copy `.env.example` to `.env
 | `GRIDSHIELD_DB_SSLMODE` | `prefer` | PostgreSQL SSL mode |
 | `GRIDSHIELD_MAX_UPLOAD_MB` | `5` | Maximum SCADA log upload size |
 | `GRIDSHIELD_SENSOR_WINDOW` | `8` | Rolling window used by sensor anomaly features |
+| `GRIDSHIELD_TOKEN_THROTTLE_RATE` | `20/min` | Token endpoint rate limit |
+| `GRIDSHIELD_ANALYSIS_THROTTLE_RATE` | `10/min` | Full analysis endpoint rate limit |
 | `GRIDSHIELD_LOG_LEVEL` | `INFO` | Root console log level |
 
 When `GRIDSHIELD_DEBUG=false`, Django automatically enables HTTPS redirects, secure session/CSRF cookies, HSTS and `X_FRAME_OPTIONS=DENY`. Terminate TLS at a reverse proxy and set `SECURE_PROXY_SSL_HEADER` behaviour by keeping the proxy's `X-Forwarded-Proto` header correct.
@@ -600,11 +611,13 @@ Common conventions:
 - List responses are paginated with `count`, `next`, `previous`, `results` (50 per page).
 - Most list endpoints support `?search=...` and `?ordering=...`.
 - Ingestion, analysis and search endpoints resolve the organization from `?organization=` or request body `organization` for admins; analysts and viewers are always scoped to their own organization.
-- Errors use standard DRF shapes such as `{"detail": "..."}` with HTTP 400, 401, 403, 404 or 413.
+- Errors use standard DRF shapes such as `{"detail": "..."}` with HTTP 400, 401, 403, 404, 413 or 429.
+- `POST /api/accounts/token/` and `POST /api/ai/analyze/` are rate limited by `GRIDSHIELD_TOKEN_THROTTLE_RATE` and `GRIDSHIELD_ANALYSIS_THROTTLE_RATE`.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/` | Public API index listing endpoint groups |
+| `GET` | `/api/schema/` | Public OpenAPI schema |
 | `POST` | `/api/accounts/token/` | Obtain an API token (public) |
 | `GET` | `/api/accounts/me/` | Current user, role, organization, mode, MQTT flag |
 | `GET`, `POST` | `/api/accounts/users/`, `/api/accounts/organizations/` | User and organization collections |
@@ -628,6 +641,7 @@ Common conventions:
 | `GET` | `/api/network/events/` | Flow records |
 | `POST` | `/api/ai/analyze/` | Run all analyzers plus threat detection |
 | `GET` | `/api/ai/findings/`, `/api/ai/detections/`, `/api/ai/models/` | Findings, detections, model performance |
+| `GET` | `/api/ai/explain/` | Ranked feature importances and latest model metrics |
 | `POST` | `/api/ai/findings/{id}/acknowledge/`, `/api/ai/findings/{id}/resolve/` | Finding workflow |
 | `POST` | `/api/incidents/create/` | Create an incident manually |
 | `GET`, `POST` | `/api/incidents/incidents/` | Incident collection |
@@ -773,7 +787,7 @@ Detailed steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - Review the `request_organization` resolution path: ingestion endpoints accept an explicit organization identifier. If strict tenant isolation is required, enforce organization membership in a deployment-specific authorization layer before exposing the API to multiple tenants.
 - Keep live MQTT disabled unless required. If enabled: TLS on, credentials on, a minimal topic allow-list, broker ACLs, restricted network reachability, and no publish permissions for the GridShield client.
 - Treat findings, detections and audit logs as security records: restrict access, retain them per policy and monitor for tampering.
-- Limit uploaded SCADA log size with `GRIDSHIELD_MAX_UPLOAD_MB` and apply reverse-proxy rate limits to write endpoints.
+- Limit uploaded SCADA log size with `GRIDSHIELD_MAX_UPLOAD_MB`, tune built-in token/analysis throttles, and apply reverse-proxy rate limits to other write endpoints.
 - Run as a non-root container user (the Dockerfile does), apply image patching, and pin or hash dependencies in high-assurance environments.
 - Back up the database and `datasets/models/`; the classifier artifact can be retrained from data, but retaining it avoids cold-start variability.
 
@@ -804,7 +818,7 @@ Detailed steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 ## Roadmap
 
 1. Expand the first-party Django test suite with property-based ingestion cases and additional permission matrices.
-2. OpenAPI schema publication for the REST API.
+2. Hosted Swagger UI for the generated OpenAPI schema.
 3. Configurable alert routing and notification channels for high-risk incidents.
 4. Expanded SCADA protocol adapters with read-only connectors.
 5. Configurable field-level redaction rules for audit details and exported reports.
