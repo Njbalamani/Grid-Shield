@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.ai.correlation import build_correlation_groups
 from apps.ai.ml import FEATURE_COLUMNS, model_feature_importance
 from apps.ai.models import AnomalyFinding, ModelPerformance, ThreatDetection
 from apps.ai.serializers import AnomalyFindingSerializer, ModelPerformanceSerializer, ThreatDetectionSerializer
@@ -11,6 +12,14 @@ from apps.ai.services import run_anomaly_analysis, run_threat_detection
 from apps.core.permissions import IsAnalystOrAdmin, IsViewerOrReadOnly
 from apps.core.throttling import AnalysisThrottle
 from apps.core.utils import request_organization
+
+
+def bounded_int(value, default, minimum, maximum):
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, parsed))
 
 
 class OrganizationScopedMixin:
@@ -56,6 +65,28 @@ class ModelPerformanceViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = ModelPerformance.objects.all()
     serializer_class = ModelPerformanceSerializer
     permission_classes = [IsAuthenticated]
+
+
+class CorrelationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, format=None):
+        organization = request_organization(request)
+        if not organization:
+            return Response({"detail": "Organization not found."}, status=400)
+        window = bounded_int(request.query_params.get("window", 60), 60, 5, 1440)
+        minimum_signals = bounded_int(request.query_params.get("minimum_signals", 2), 2, 2, 10)
+        limit = bounded_int(request.query_params.get("limit", 10), 10, 1, 50)
+        groups = build_correlation_groups(organization, window, minimum_signals, limit)
+        return Response(
+            {
+                "organization": organization.name,
+                "window_minutes": window,
+                "minimum_signals": minimum_signals,
+                "group_count": len(groups),
+                "groups": groups,
+            }
+        )
 
 
 class ModelExplainabilityView(APIView):

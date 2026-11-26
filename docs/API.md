@@ -52,6 +52,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | `GET`, `PUT`, `PATCH`, `DELETE` | `/api/assets/assets/{id}/` | Read: any; write: analyst/admin | Asset detail |
 | `GET` | `/api/assets/assets/summary/` | Any authenticated | Totals and health distribution |
 | `GET` | `/api/assets/assets/graph/` | Any authenticated | Nodes and edges for the 3D topology |
+| `GET` | `/api/assets/assets/risk/` | Any authenticated | Per-asset risk scores from active findings, detections and incidents |
 | `GET`, `POST` | `/api/assets/device-groups/` | Read: any; write: analyst/admin | Device group collection |
 | `GET`, `PUT`, `PATCH`, `DELETE` | `/api/assets/device-groups/{id}/` | Read: any; write: analyst/admin | Device group detail |
 | `GET`, `POST` | `/api/assets/relationships/` | Read: any; write: analyst/admin | Asset relationship collection |
@@ -105,6 +106,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | `GET` | `/api/ai/detections/` | Any authenticated | Risk-scored threat detections |
 | `GET` | `/api/ai/models/` | Any authenticated | Model training/performance history |
 | `GET` | `/api/ai/explain/` | Any authenticated | Ranked feature importances and latest training metrics |
+| `GET` | `/api/ai/correlate/` | Any authenticated | Correlate active findings, detections and incidents with `window`, `minimum_signals` and `limit` |
 
 ### Incidents
 
@@ -115,6 +117,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | `POST` | `/api/incidents/incidents/{id}/assign/` | Analyst/admin | Assign the incident to a user |
 | `POST` | `/api/incidents/incidents/{id}/note/` | Analyst/admin | Append an investigation note |
 | `POST` | `/api/incidents/incidents/{id}/resolve/` | Analyst/admin | Resolve and timestamp the incident |
+| `GET` | `/api/incidents/incidents/{id}/timeline/` | Any authenticated | Combined incident evidence, assignment, note and audit events |
 | `GET` | `/api/incidents/assignments/` | Any authenticated | Assignment history |
 | `GET` | `/api/incidents/notes/` | Any authenticated | Note history |
 

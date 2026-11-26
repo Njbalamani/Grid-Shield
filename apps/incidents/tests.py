@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from rest_framework.test import APIClient
 
 from apps.ai.services import create_anomaly_finding
 from apps.assets.services import create_asset
@@ -31,6 +32,21 @@ class IncidentManagementTests(TestCase):
         self.assertEqual(incident.title, "Incident: Unexpected broker topic")
         self.assertEqual(incident.severity, "critical")
         self.assertIn("broker ACLs", incident.recommendations)
+
+    def test_timeline_endpoint_collects_incident_evidence(self):
+        incident = create_incident_from_finding(self.finding, created_by=self.admin)
+        assign_incident(incident, self.analyst, assigned_by=self.admin, notes="Investigate publisher")
+        add_incident_note(incident, self.analyst, "Topic was from an unregistered gateway.")
+        client = APIClient()
+        client.force_authenticate(self.analyst)
+
+        response = client.get(f"/api/incidents/incidents/{incident.pk}/timeline/")
+        self.assertEqual(response.status_code, 200)
+        event_types = {item["type"] for item in response.data["events"]}
+        self.assertIn("incident_created", event_types)
+        self.assertIn("finding", event_types)
+        self.assertIn("assignment", event_types)
+        self.assertIn("note", event_types)
 
     def test_assignment_note_and_resolution_workflow(self):
         incident = create_incident_from_finding(self.finding, created_by=self.admin)

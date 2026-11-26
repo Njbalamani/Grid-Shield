@@ -5,6 +5,7 @@ from rest_framework.response import Response
 
 from apps.assets.models import AssetRelationship, DeviceGroup, IndustrialAsset
 from apps.assets.serializers import AssetRelationshipSerializer, DeviceGroupSerializer, IndustrialAssetSerializer
+from apps.assets.risk import asset_risk
 from apps.assets.services import health_summary, relationship_graph
 from apps.core.permissions import IsViewerOrReadOnly
 
@@ -45,6 +46,12 @@ class IndustrialAssetViewSet(OrganizationScopedMixin, viewsets.ModelViewSet):
                 "health": health_summary(organization) if organization else health_summary(queryset.first().organization) if queryset.exists() else {},
             }
         )
+
+    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated], url_path="risk")
+    def risk(self, request):
+        assets = self.get_queryset()[:100]
+        scores = [asset_risk(asset) for asset in assets]
+        return Response({"count": len(scores), "assets": scores})
 
     @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
     def graph(self, request):

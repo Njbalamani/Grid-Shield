@@ -626,6 +626,7 @@ Common conventions:
 | `GET`, `POST` | `/api/assets/assets/` | Assets (router under the `/api/assets/` prefix) |
 | `GET` | `/api/assets/assets/summary/` | Asset totals and health distribution |
 | `GET` | `/api/assets/assets/graph/` | Node/edge topology for the 3D view |
+| `GET` | `/api/assets/assets/risk/` | Per-asset risk scores derived from active findings, detections and incidents |
 | `GET`, `POST` | `/api/assets/device-groups/`, `/api/assets/relationships/` | Groups and relationships |
 | `POST` | `/api/scada/ingest/` | Import SCADA text or uploaded log file |
 | `GET` | `/api/scada/events/`, `/api/scada/imports/` | Events and import audit records |
@@ -642,10 +643,12 @@ Common conventions:
 | `POST` | `/api/ai/analyze/` | Run all analyzers plus threat detection |
 | `GET` | `/api/ai/findings/`, `/api/ai/detections/`, `/api/ai/models/` | Findings, detections, model performance |
 | `GET` | `/api/ai/explain/` | Ranked feature importances and latest model metrics |
+| `GET` | `/api/ai/correlate/` | Multi-signal correlation groups within a configurable time window |
 | `POST` | `/api/ai/findings/{id}/acknowledge/`, `/api/ai/findings/{id}/resolve/` | Finding workflow |
 | `POST` | `/api/incidents/create/` | Create an incident manually |
 | `GET`, `POST` | `/api/incidents/incidents/` | Incident collection |
 | `POST` | `/api/incidents/incidents/{id}/assign/`, `/note/`, `/resolve/` | Incident workflow |
+| `GET` | `/api/incidents/incidents/{id}/timeline/` | Combined incident, evidence, assignment, note and audit timeline |
 | `GET` | `/api/incidents/assignments/`, `/api/incidents/notes/` | Assignment and note history |
 | `POST` | `/api/reports/generate/` | Generate a JSON or CSV report |
 | `GET` | `/api/reports/reports/`, `/api/reports/reports/{id}/download/` | Report list and file download |

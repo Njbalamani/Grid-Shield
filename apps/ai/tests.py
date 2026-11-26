@@ -48,6 +48,28 @@ class AITests(TestCase):
             self.assertIn("Model confidence", detection.explanation)
             self.assertGreaterEqual(detection.risk_score, 0)
 
+    def test_correlation_endpoint_groups_signals_for_same_asset(self):
+        analyst = User.objects.create_user(username="analyst", password="Pass12345!", role="analyst", organization=self.organization)
+        create_anomaly_finding(
+            organization=self.organization,
+            kind="scada",
+            severity="high",
+            title="Pressure alarm sequence",
+            asset=self.asset,
+            detector="rule_engine",
+            score=72,
+        )
+        client = APIClient()
+        client.force_authenticate(analyst)
+
+        response = client.get("/api/ai/correlate/?window=60&minimum_signals=2")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(response.data["group_count"], 1)
+        group = response.data["groups"][0]
+        self.assertEqual(group["asset_name"], "Pressure Sensor")
+        self.assertGreaterEqual(group["signal_count"], 2)
+        self.assertIn("sensor", group["kinds"])
+
     @override_settings(REST_FRAMEWORK={"DEFAULT_THROTTLE_RATES": {"token": "20/min", "analysis": "2/min"}})
     def test_analysis_endpoint_throttles_repeated_runs(self):
         analyst = User.objects.create_user(username="analyst", password="Pass12345!", role="analyst", organization=self.organization)

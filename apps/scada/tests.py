@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
 from apps.ai.models import AnomalyFinding
 from apps.assets.services import create_asset
@@ -30,7 +31,8 @@ class SCADATests(TestCase):
         self.assertEqual(records[0]["event_type"], "setpoint_change")
 
     def test_ingest_creates_events_import_and_findings(self):
-        text = "2026-11-25T08:15:00Z GS-PLC-001 alarm CRITICAL 91.2 high temperature"
+        timestamp = timezone.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        text = f"{timestamp} GS-PLC-001 alarm CRITICAL 91.2 high temperature"
         result = ingest_scada_text(self.organization, text, "sample.log", self.user, "scada_log")
         self.assertEqual(result["records"], 1)
         self.assertEqual(SCADAEvent.objects.count(), 1)
