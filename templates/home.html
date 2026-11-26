@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}GridShield · Industrial Cyber Defense{% endblock %}
+{% block page_title %}Secure the industrial edge{% endblock %}
+{% block content %}
+<section class="hero panel">
+  <div class="hero-copy">
+    <span class="status-dot"></span>
+    <p class="eyebrow">SCADA · MQTT · Smart Grid · AI</p>
+    <h2>Industrial threat visibility, built for operational reality.</h2>
+    <p class="hero-text">GridShield simulates industrial telemetry, parses SCADA events, validates read-only MQTT traffic, and applies machine learning to detect abnormal sensor and network behavior before it becomes an incident.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="{% url 'dashboard' %}">Open Command Center</a>
+      <a class="button ghost" href="/health/">System Health</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="radar-ring ring-one"></div>
+    <div class="radar-ring ring-two"></div>
+    <div class="radar-core">GS</div>
+    <div class="orbit-node node-a"></div>
+    <div class="orbit-node node-b"></div>
+    <div class="orbit-node node-c"></div>
+  </div>
+</section>
+<section class="feature-grid">
+  <article class="feature-card panel">
+    <span class="feature-index">01</span>
+    <h3>Asset Intelligence</h3>
+    <p>Map PLC, RTU, HMI, gateway, and sensor relationships across industrial zones.</p>
+  </article>
+  <article class="feature-card panel">
+    <span class="feature-index">02</span>
+    <h3>SCADA & MQTT Monitoring</h3>
+    <p>Ingest event logs and validate authorized read-only topic activity with evidence.</p>
+  </article>
+  <article class="feature-card panel">
+    <span class="feature-index">03</span>
+    <h3>Explainable AI</h3>
+    <p>Isolation Forest and Random Forest models turn telemetry into risk-ranked findings.</p>
+  </article>
+  <article class="feature-card panel">
+    <span class="feature-index">04</span>
+    <h3>Incident Response</h3>
+    <p>Assign investigations, record notes, and generate response recommendations.</p>
+  </article>
+</section>
+<section class="notice panel">
+  <strong>Safety by design.</strong> GridShield runs in simulation mode by default. Live broker monitoring is opt-in, read-only, allow-listed, and never sends control commands to physical equipment.
+</section>
+{% endblock %}

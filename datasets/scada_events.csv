@@ -1,0 +1,91 @@
+timestamp,event_id,asset_id,event_type,severity,value,message,source
+2026-11-25T00:00:00+00:00,SCADA-0000,GRID-PLC-01,startup,info,58.87,startup observed on Boiler PLC,simulation
+2026-11-25T00:20:00+00:00,SCADA-0001,GRID-PLC-02,state_change,info,29.31,state change observed on Line B PLC,simulation
+2026-11-25T00:40:00+00:00,SCADA-0002,GRID-RTU-01,alarm,info,68.16,alarm observed on Substation RTU,simulation
+2026-11-25T01:00:00+00:00,SCADA-0003,GRID-HMI-01,setpoint_change,warning,54.66,setpoint change observed on Operator HMI,simulation
+2026-11-25T01:20:00+00:00,SCADA-0004,GRID-SEN-01,communication,critical,68.04,communication observed on Temperature Sensor,simulation
+2026-11-25T01:40:00+00:00,SCADA-0005,GRID-SEN-02,maintenance,info,4.93,maintenance observed on Pressure Sensor,simulation
+2026-11-25T02:00:00+00:00,SCADA-0006,GRID-SEN-03,startup,info,67.78,startup observed on Voltage Sensor,simulation
+2026-11-25T02:20:00+00:00,SCADA-0007,GRID-SEN-04,state_change,info,43.59,state change observed on Current Sensor,simulation
+2026-11-25T02:40:00+00:00,SCADA-0008,GRID-GW-01,alarm,warning,17.21,alarm observed on MQTT Gateway,simulation
+2026-11-25T03:00:00+00:00,SCADA-0009,GRID-SCADA-01,setpoint_change,critical,57.42,setpoint change observed on SCADA Server,simulation
+2026-11-25T03:20:00+00:00,SCADA-0010,GRID-SEN-05,communication,info,35.67,communication observed on Flow Sensor,simulation
+2026-11-25T03:40:00+00:00,SCADA-0011,GRID-GW-02,maintenance,info,99.35,maintenance observed on Edge Gateway,simulation
+2026-11-25T04:00:00+00:00,SCADA-0012,GRID-PLC-01,startup,info,0.16,startup observed on Boiler PLC,simulation
+2026-11-25T04:20:00+00:00,SCADA-0013,GRID-PLC-02,state_change,warning,21.2,state change observed on Line B PLC,simulation
+2026-11-25T04:40:00+00:00,SCADA-0014,GRID-RTU-01,alarm,critical,63.65,alarm observed on Substation RTU,simulation
+2026-11-25T05:00:00+00:00,SCADA-0015,GRID-HMI-01,setpoint_change,info,88.17,setpoint change observed on Operator HMI,simulation
+2026-11-25T05:20:00+00:00,SCADA-0016,GRID-SEN-01,communication,info,48.77,communication observed on Temperature Sensor,simulation
+2026-11-25T05:40:00+00:00,SCADA-0017,GRID-SEN-02,maintenance,info,14.06,maintenance observed on Pressure Sensor,simulation
+2026-11-25T06:00:00+00:00,SCADA-0018,GRID-SEN-03,startup,warning,24.24,startup observed on Voltage Sensor,simulation
+2026-11-25T06:20:00+00:00,SCADA-0019,GRID-SEN-04,state_change,critical,52.47,state change observed on Current Sensor,simulation
+2026-11-25T06:40:00+00:00,SCADA-0020,GRID-GW-01,alarm,info,80.75,alarm observed on MQTT Gateway,simulation
+2026-11-25T07:00:00+00:00,SCADA-0021,GRID-SCADA-01,setpoint_change,info,49.33,setpoint change observed on SCADA Server,simulation
+2026-11-25T07:20:00+00:00,SCADA-0022,GRID-SEN-05,communication,info,70.36,communication observed on Flow Sensor,simulation
+2026-11-25T07:40:00+00:00,SCADA-0023,GRID-GW-02,maintenance,warning,94.75,maintenance observed on Edge Gateway,simulation
+2026-11-25T08:00:00+00:00,SCADA-0024,GRID-PLC-01,startup,critical,73.79,startup observed on Boiler PLC,simulation
+2026-11-25T08:20:00+00:00,SCADA-0025,GRID-PLC-02,state_change,info,76.01,state change observed on Line B PLC,simulation
+2026-11-25T08:40:00+00:00,SCADA-0026,GRID-RTU-01,alarm,info,96.29,alarm observed on Substation RTU,simulation
+2026-11-25T09:00:00+00:00,SCADA-0027,GRID-HMI-01,setpoint_change,info,99.14,setpoint change observed on Operator HMI,simulation
+2026-11-25T09:20:00+00:00,SCADA-0028,GRID-SEN-01,communication,warning,35.57,communication observed on Temperature Sensor,simulation
+2026-11-25T09:40:00+00:00,SCADA-0029,GRID-SEN-02,maintenance,critical,16.43,maintenance observed on Pressure Sensor,simulation
+2026-11-25T10:00:00+00:00,SCADA-0030,GRID-SEN-03,startup,info,47.14,startup observed on Voltage Sensor,simulation
+2026-11-25T10:20:00+00:00,SCADA-0031,GRID-SEN-04,state_change,info,30.65,state change observed on Current Sensor,simulation
+2026-11-25T10:40:00+00:00,SCADA-0032,GRID-GW-01,alarm,info,28.63,alarm observed on MQTT Gateway,simulation
+2026-11-25T11:00:00+00:00,SCADA-0033,GRID-SCADA-01,setpoint_change,warning,66.23,setpoint change observed on SCADA Server,simulation
+2026-11-25T11:20:00+00:00,SCADA-0034,GRID-SEN-05,communication,critical,35.21,communication observed on Flow Sensor,simulation
+2026-11-25T11:40:00+00:00,SCADA-0035,GRID-GW-02,maintenance,info,68.05,maintenance observed on Edge Gateway,simulation
+2026-11-25T12:00:00+00:00,SCADA-0036,GRID-PLC-01,startup,info,15.39,startup observed on Boiler PLC,simulation
+2026-11-25T12:20:00+00:00,SCADA-0037,GRID-PLC-02,state_change,info,32.79,state change observed on Line B PLC,simulation
+2026-11-25T12:40:00+00:00,SCADA-0038,GRID-RTU-01,alarm,warning,32.75,alarm observed on Substation RTU,simulation
+2026-11-25T13:00:00+00:00,SCADA-0039,GRID-HMI-01,setpoint_change,critical,1.97,setpoint change observed on Operator HMI,simulation
+2026-11-25T13:20:00+00:00,SCADA-0040,GRID-SEN-01,communication,info,84.51,communication observed on Temperature Sensor,simulation
+2026-11-25T13:40:00+00:00,SCADA-0041,GRID-SEN-02,maintenance,info,89.93,maintenance observed on Pressure Sensor,simulation
+2026-11-25T14:00:00+00:00,SCADA-0042,GRID-SEN-03,startup,info,7.88,startup observed on Voltage Sensor,simulation
+2026-11-25T14:20:00+00:00,SCADA-0043,GRID-SEN-04,state_change,warning,47.64,state change observed on Current Sensor,simulation
+2026-11-25T14:40:00+00:00,SCADA-0044,GRID-GW-01,alarm,critical,80.48,alarm observed on MQTT Gateway,simulation
+2026-11-25T15:00:00+00:00,SCADA-0045,GRID-SCADA-01,setpoint_change,info,51.06,setpoint change observed on SCADA Server,simulation
+2026-11-25T15:20:00+00:00,SCADA-0046,GRID-SEN-05,communication,info,86.83,communication observed on Flow Sensor,simulation
+2026-11-25T15:40:00+00:00,SCADA-0047,GRID-GW-02,maintenance,info,57.39,maintenance observed on Edge Gateway,simulation
+2026-11-25T16:00:00+00:00,SCADA-0048,GRID-PLC-01,startup,warning,51.68,startup observed on Boiler PLC,simulation
+2026-11-25T16:20:00+00:00,SCADA-0049,GRID-PLC-02,state_change,critical,84.06,state change observed on Line B PLC,simulation
+2026-11-25T16:40:00+00:00,SCADA-0050,GRID-RTU-01,alarm,info,97.31,alarm observed on Substation RTU,simulation
+2026-11-25T17:00:00+00:00,SCADA-0051,GRID-HMI-01,setpoint_change,info,61.86,setpoint change observed on Operator HMI,simulation
+2026-11-25T17:20:00+00:00,SCADA-0052,GRID-SEN-01,communication,info,33.64,communication observed on Temperature Sensor,simulation
+2026-11-25T17:40:00+00:00,SCADA-0053,GRID-SEN-02,maintenance,warning,63.45,maintenance observed on Pressure Sensor,simulation
+2026-11-25T18:00:00+00:00,SCADA-0054,GRID-SEN-03,startup,critical,52.43,startup observed on Voltage Sensor,simulation
+2026-11-25T18:20:00+00:00,SCADA-0055,GRID-SEN-04,state_change,info,29.68,state change observed on Current Sensor,simulation
+2026-11-25T18:40:00+00:00,SCADA-0056,GRID-GW-01,alarm,info,93.3,alarm observed on MQTT Gateway,simulation
+2026-11-25T19:00:00+00:00,SCADA-0057,GRID-SCADA-01,setpoint_change,info,3.95,setpoint change observed on SCADA Server,simulation
+2026-11-25T19:20:00+00:00,SCADA-0058,GRID-SEN-05,communication,warning,47.6,communication observed on Flow Sensor,simulation
+2026-11-25T19:40:00+00:00,SCADA-0059,GRID-GW-02,maintenance,critical,5.46,maintenance observed on Edge Gateway,simulation
+2026-11-25T20:00:00+00:00,SCADA-0060,GRID-PLC-01,startup,info,23.86,startup observed on Boiler PLC,simulation
+2026-11-25T20:20:00+00:00,SCADA-0061,GRID-PLC-02,state_change,info,57.89,state change observed on Line B PLC,simulation
+2026-11-25T20:40:00+00:00,SCADA-0062,GRID-RTU-01,alarm,info,58.74,alarm observed on Substation RTU,simulation
+2026-11-25T21:00:00+00:00,SCADA-0063,GRID-HMI-01,setpoint_change,warning,44.69,setpoint change observed on Operator HMI,simulation
+2026-11-25T21:20:00+00:00,SCADA-0064,GRID-SEN-01,communication,critical,81.52,communication observed on Temperature Sensor,simulation
+2026-11-25T21:40:00+00:00,SCADA-0065,GRID-SEN-02,maintenance,info,12.5,maintenance observed on Pressure Sensor,simulation
+2026-11-25T22:00:00+00:00,SCADA-0066,GRID-SEN-03,startup,info,1.86,startup observed on Voltage Sensor,simulation
+2026-11-25T22:20:00+00:00,SCADA-0067,GRID-SEN-04,state_change,info,58.86,state change observed on Current Sensor,simulation
+2026-11-25T22:40:00+00:00,SCADA-0068,GRID-GW-01,alarm,warning,31.77,alarm observed on MQTT Gateway,simulation
+2026-11-25T23:00:00+00:00,SCADA-0069,GRID-SCADA-01,setpoint_change,critical,98.44,setpoint change observed on SCADA Server,simulation
+2026-11-25T23:20:00+00:00,SCADA-0070,GRID-SEN-05,communication,info,20.78,communication observed on Flow Sensor,simulation
+2026-11-25T23:40:00+00:00,SCADA-0071,GRID-GW-02,maintenance,info,8.73,maintenance observed on Edge Gateway,simulation
+2026-11-26T00:00:00+00:00,SCADA-0072,GRID-PLC-01,startup,info,72.66,startup observed on Boiler PLC,simulation
+2026-11-26T00:20:00+00:00,SCADA-0073,GRID-PLC-02,state_change,warning,10.89,state change observed on Line B PLC,simulation
+2026-11-26T00:40:00+00:00,SCADA-0074,GRID-RTU-01,alarm,critical,44.25,alarm observed on Substation RTU,simulation
+2026-11-26T01:00:00+00:00,SCADA-0075,GRID-HMI-01,setpoint_change,info,0.09,setpoint change observed on Operator HMI,simulation
+2026-11-26T01:20:00+00:00,SCADA-0076,GRID-SEN-01,communication,info,55.62,communication observed on Temperature Sensor,simulation
+2026-11-26T01:40:00+00:00,SCADA-0077,GRID-SEN-02,maintenance,info,46.36,maintenance observed on Pressure Sensor,simulation
+2026-11-26T02:00:00+00:00,SCADA-0078,GRID-SEN-03,startup,warning,76.01,startup observed on Voltage Sensor,simulation
+2026-11-26T02:20:00+00:00,SCADA-0079,GRID-SEN-04,state_change,critical,90.52,state change observed on Current Sensor,simulation
+2026-11-26T02:40:00+00:00,SCADA-0080,GRID-GW-01,alarm,info,15.5,alarm observed on MQTT Gateway,simulation
+2026-11-26T03:00:00+00:00,SCADA-0081,GRID-SCADA-01,setpoint_change,info,14.82,setpoint change observed on SCADA Server,simulation
+2026-11-26T03:20:00+00:00,SCADA-0082,GRID-SEN-05,communication,info,74.69,communication observed on Flow Sensor,simulation
+2026-11-26T03:40:00+00:00,SCADA-0083,GRID-GW-02,maintenance,warning,77.36,maintenance observed on Edge Gateway,simulation
+2026-11-26T04:00:00+00:00,SCADA-0084,GRID-PLC-01,startup,critical,53.55,startup observed on Boiler PLC,simulation
+2026-11-26T04:20:00+00:00,SCADA-0085,GRID-PLC-02,state_change,info,83.21,state change observed on Line B PLC,simulation
+2026-11-26T04:40:00+00:00,SCADA-0086,GRID-RTU-01,alarm,info,51.79,alarm observed on Substation RTU,simulation
+2026-11-26T05:00:00+00:00,SCADA-0087,GRID-HMI-01,setpoint_change,info,54.18,setpoint change observed on Operator HMI,simulation
+2026-11-26T05:20:00+00:00,SCADA-0088,GRID-SEN-01,communication,warning,0.52,communication observed on Temperature Sensor,simulation
+2026-11-26T05:40:00+00:00,SCADA-0089,GRID-SEN-02,maintenance,critical,19.58,maintenance observed on Pressure Sensor,simulation

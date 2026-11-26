@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GridShield industrial cybersecurity command center">
+  <title>{% block title %}GridShield{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="gridshield-body">
+  <div class="ambient-grid"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-mark">GS</span>
+        <span class="brand-copy"><strong>GridShield</strong><small>OT SECURITY COMMAND</small></span>
+      </a>
+      <nav class="nav-list">
+        <a href="{% url 'dashboard' %}" class="nav-link">Command Center</a>
+        <a href="{% url 'dashboard-assets' %}" class="nav-link">Industrial Assets</a>
+        <a href="{% url 'dashboard-findings' %}" class="nav-link">AI Findings</a>
+        <a href="{% url 'dashboard-incidents' %}" class="nav-link">Incidents</a>
+        <a href="/api/" class="nav-link">REST API</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="mode-chip mode-{{ gridshield_mode }}">{{ gridshield_mode|upper }} MODE</div>
+        <p>{% if mqtt_enabled %}MQTT listener enabled{% else %}MQTT live monitoring disabled by default{% endif %}</p>
+      </div>
+    </aside>
+    <div class="content-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Industrial cybersecurity platform</p>
+          <h1>{% block page_title %}GridShield{% endblock %}</h1>
+        </div>
+        <div class="topbar-actions">
+          {% if user.is_authenticated %}
+            <span class="user-pill">{{ user.username }} · {{ user.role }}</span>
+            <a class="button ghost" href="{% url 'logout' %}">Sign out</a>
+          {% else %}
+            <a class="button primary" href="{% url 'login' %}">Sign in</a>
+          {% endif %}
+        </div>
+      </header>
+      <main class="main-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% if gridshield_data %}{{ gridshield_data|json_script:"gridshield-data" }}{% endif %}
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

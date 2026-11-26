@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}GridShield · Sign in{% endblock %}
+{% block page_title %}Analyst access{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <form method="post" class="auth-card panel">
+    {% csrf_token %}
+    <p class="eyebrow">Authorized personnel only</p>
+    <h2>Sign in to GridShield</h2>
+    {% if form.errors %}<div class="error-box">Invalid username or password.</div>{% endif %}
+    <label for="id_username">Username</label>
+    <input id="id_username" name="username" type="text" autocomplete="username" required>
+    <label for="id_password">Password</label>
+    <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+    <button class="button primary" type="submit">Authenticate</button>
+    <p class="muted">Role-based access: administrator, analyst, viewer.</p>
+  </form>
+</section>
+{% endblock %}

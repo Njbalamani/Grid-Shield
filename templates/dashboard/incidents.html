@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}GridShield · Incidents{% endblock %}
+{% block page_title %}Industrial incident queue{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">Response workflow</p><h2>Security Incidents</h2></div><span class="panel-badge">{{ incidents|length }} CASES</span></div>
+  <table class="data-table">
+    <thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Category</th><th>Created</th><th>Recommendations</th></tr></thead>
+    <tbody>
+      {% for incident in incidents %}
+      <tr>
+        <td>{{ incident.title }}<p class="table-sub">{{ incident.description }}</p></td>
+        <td><span class="severity severity-{{ incident.severity }}">{{ incident.severity }}</span></td>
+        <td>{{ incident.status }}</td>
+        <td>{{ incident.category }}</td>
+        <td>{{ incident.created_at }}</td>
+        <td>{{ incident.recommendations }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="empty-row">No incidents recorded yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

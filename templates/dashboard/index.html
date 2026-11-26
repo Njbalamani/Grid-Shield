@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}GridShield · Command Center{% endblock %}
+{% block page_title %}{{ organization_name }}{% endblock %}
+{% block content %}
+<section class="mode-banner">
+  <span class="status-dot"></span>
+  <div>
+    <strong>{{ gridshield_mode|upper }} ENVIRONMENT</strong>
+    <span>{% if mqtt_enabled %}Authorized read-only MQTT subscriber is enabled.{% else %}No live industrial connection is active. All telemetry is stored database records.{% endif %}</span>
+  </div>
+</section>
+
+<section class="stat-grid animate-in">
+  <article class="stat-card panel">
+    <span class="stat-label">Industrial Assets</span>
+    <strong class="stat-value">{{ total_assets }}</strong>
+    <span class="stat-foot">Registered devices</span>
+  </article>
+  <article class="stat-card panel">
+    <span class="stat-label">Active Simulated Devices</span>
+    <strong class="stat-value">{{ active_simulated_devices }}</strong>
+    <span class="stat-foot">Database-backed simulation</span>
+  </article>
+  <article class="stat-card panel">
+    <span class="stat-label">Sensor Anomalies</span>
+    <strong class="stat-value accent-red">{{ sensor_anomalies }}</strong>
+    <span class="stat-foot">Open and investigating</span>
+  </article>
+  <article class="stat-card panel">
+    <span class="stat-label">Suspicious Communications</span>
+    <strong class="stat-value accent-gold">{{ suspicious_communications }}</strong>
+    <span class="stat-foot">MQTT and network findings</span>
+  </article>
+  <article class="stat-card panel">
+    <span class="stat-label">Critical Incidents</span>
+    <strong class="stat-value accent-red">{{ critical_incidents }}</strong>
+    <span class="stat-foot">Active response cases</span>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel facility-panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Live database topology</p>
+        <h2>3D Industrial Facility Map</h2>
+      </div>
+      <span class="panel-badge">THREE.JS</span>
+    </div>
+    <div id="facility-3d" class="facility-3d" aria-label="Three-dimensional industrial asset map"></div>
+    <div class="facility-legend">
+      <span><i class="legend-dot healthy"></i>Healthy</span>
+      <span><i class="legend-dot warning"></i>Warning</span>
+      <span><i class="legend-dot critical"></i>Critical</span>
+      <span><i class="legend-dot offline"></i>Offline</span>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Time-series telemetry</p>
+        <h2>Sensor Trend</h2>
+      </div>
+      <span class="panel-badge">24H</span>
+    </div>
+    <canvas id="sensorTrendChart" height="220"></canvas>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Asset condition</p>
+        <h2>Device Health</h2>
+      </div>
+    </div>
+    <canvas id="healthChart" height="220"></canvas>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Detection mix</p>
+        <h2>Findings by Type</h2>
+      </div>
+    </div>
+    <canvas id="findingChart" height="220"></canvas>
+  </article>
+
+  <article class="panel wide-panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">AI and analytics</p>
+        <h2>Detection Engine Status</h2>
+      </div>
+    </div>
+    <div class="mini-grid">
+      <div><span>Threat detections</span><strong>{{ threat_detections }}</strong></div>
+      <div><span>Network events / 24h</span><strong>{{ network_events_24h }}</strong></div>
+      <div><span>Generated reports</span><strong>{{ reports }}</strong></div>
+    </div>
+    <table class="data-table compact">
+      <thead><tr><th>Model</th><th>Type</th><th>Accuracy</th><th>F1</th><th>Trained</th></tr></thead>
+      <tbody>
+        {% for item in model_performance %}
+        <tr><td>{{ item.model_name }}</td><td>{{ item.model_type }}</td><td>{{ item.accuracy|default_if_none:"—" }}</td><td>{{ item.f1_score|default_if_none:"—" }}</td><td>{{ item.trained_at }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="empty-row">No model metrics recorded yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </article>
+</section>
+
+<section class="dashboard-grid lower-grid">
+  <article class="panel wide-panel">
+    <div class="panel-heading">
+      <div><p class="eyebrow">Alert stream</p><h2>Recent Findings</h2></div>
+      <a class="text-link" href="{% url 'dashboard-findings' %}">View all</a>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Severity</th><th>Type</th><th>Title</th><th>Score</th><th>Detected</th></tr></thead>
+      <tbody>
+        {% for alert in recent_alerts %}
+        <tr>
+          <td><span class="severity severity-{{ alert.severity }}">{{ alert.severity }}</span></td>
+          <td>{{ alert.kind }}</td>
+          <td>{{ alert.title }}</td>
+          <td>{{ alert.score }}</td>
+          <td>{{ alert.detected_at }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="empty-row">No findings recorded yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Broker activity</p><h2>MQTT Topics</h2></div></div>
+    <table class="data-table compact">
+      <thead><tr><th>Topic</th><th>Messages</th><th>Score</th></tr></thead>
+      <tbody>
+        {% for topic in mqtt_topics %}
+        <tr><td class="mono">{{ topic.topic }}</td><td>{{ topic.message_count }}</td><td>{{ topic.anomaly_score }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="empty-row">No MQTT activity recorded.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Operator events</p><h2>SCADA Timeline</h2></div></div>
+    <ul class="timeline">
+      {% for event in scada_timeline %}
+      <li><span class="timeline-dot {{ event.severity }}"></span><div><strong>{{ event.event_type }}</strong><p>{{ event.message|default:"No message" }}</p><small>{{ event.timestamp }}</small></div></li>
+      {% empty %}<li class="empty-row">No SCADA events recorded.</li>{% endfor %}
+    </ul>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Response queue</p><h2>Recent Incidents</h2></div><a class="text-link" href="{% url 'dashboard-incidents' %}">View all</a></div>
+    <table class="data-table compact">
+      <thead><tr><th>Title</th><th>Severity</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for incident in recent_incidents %}
+        <tr><td>{{ incident.title }}</td><td><span class="severity severity-{{ incident.severity }}">{{ incident.severity }}</span></td><td>{{ incident.status }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="empty-row">No incidents recorded.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </article>
+</section>
+{% endblock %}

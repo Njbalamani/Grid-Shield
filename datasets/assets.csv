@@ -1,0 +1,13 @@
+asset_id,name,asset_type,vendor,model,firmware,zone,protocol,health_status,is_active,is_simulated,data_source,position_x,position_y,position_z,group_name,group_category
+GRID-PLC-01,Boiler PLC,plc,Siemens,S7-1500,3.1.2,Line A,s7,healthy,1,1,simulation,-8,0,0,PLC Controllers,plc
+GRID-PLC-02,Line B PLC,plc,Allen Bradley,CompactLogix,2.8.1,Line B,ethernet_ip,warning,1,1,simulation,-4,0,0,PLC Controllers,plc
+GRID-RTU-01,Substation RTU,rtu,Schneider,SCADAPack,5.4.0,Substation,dnp3,healthy,1,1,simulation,0,0,0,Remote Terminal Units,rtu
+GRID-HMI-01,Operator HMI,hmi,Wonderware,Intouch,11.2,Control Room,opcua,healthy,1,1,simulation,4,0,0,Operator Interfaces,hmi
+GRID-SEN-01,Temperature Sensor,sensor,Honeywell,STT850,1.7,Line A,modbus,healthy,1,1,simulation,-8,-4,0,Industrial Sensors,sensor
+GRID-SEN-02,Pressure Sensor,sensor,Rosemount,3051,4.2,Line A,modbus,warning,1,1,simulation,-6,-4,0,Industrial Sensors,sensor
+GRID-SEN-03,Voltage Sensor,sensor,ABB,VQX,2.0,Substation,modbus,healthy,1,1,simulation,0,-4,0,Industrial Sensors,sensor
+GRID-SEN-04,Current Sensor,sensor,ABB,CQX,2.0,Substation,modbus,critical,1,1,simulation,2,-4,0,Industrial Sensors,sensor
+GRID-GW-01,MQTT Gateway,gateway,Eclipse,Kura,5.0,DMZ,mqtt,healthy,1,1,simulation,6,-2,0,Edge Gateways,gateway
+GRID-SCADA-01,SCADA Server,scada_server,AVEVA,Historian,2026R1,Control Room,opcua,healthy,1,1,simulation,8,2,0,SCADA Servers,scada_server
+GRID-SEN-05,Flow Sensor,sensor,Endress,Promag,3.3,Line B,modbus,offline,0,1,simulation,-4,-4,0,Industrial Sensors,sensor
+GRID-GW-02,Edge Gateway,gateway,Cisco,IR1101,17.9,Line B,mqtt,unknown,1,1,simulation,-2,2,0,Edge Gateways,gateway

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}GridShield · Industrial Assets{% endblock %}
+{% block page_title %}Industrial asset registry{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">Registry</p><h2>Registered Devices</h2></div><span class="panel-badge">{{ assets|length }} ASSETS</span></div>
+  <table class="data-table">
+    <thead><tr><th>Asset ID</th><th>Name</th><th>Type</th><th>Zone</th><th>Protocol</th><th>Health</th><th>Source</th></tr></thead>
+    <tbody>
+      {% for asset in assets %}
+      <tr>
+        <td class="mono">{{ asset.asset_id }}</td>
+        <td>{{ asset.name }}</td>
+        <td>{{ asset.asset_type }}</td>
+        <td>{{ asset.zone|default:"—" }}</td>
+        <td>{{ asset.protocol }}</td>
+        <td><span class="severity severity-{{ asset.health_status }}">{{ asset.health_status }}</span></td>
+        <td>{{ asset.data_source }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="empty-row">No assets registered yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}GridShield · AI Findings{% endblock %}
+{% block page_title %}Explainable AI findings{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">Detection engine</p><h2>Anomaly Findings</h2></div><span class="panel-badge">{{ findings|length }} FINDINGS</span></div>
+  <table class="data-table">
+    <thead><tr><th>Severity</th><th>Type</th><th>Title</th><th>Detector</th><th>Score</th><th>Status</th><th>Detected</th></tr></thead>
+    <tbody>
+      {% for finding in findings %}
+      <tr>
+        <td><span class="severity severity-{{ finding.severity }}">{{ finding.severity }}</span></td>
+        <td>{{ finding.kind }}</td>
+        <td>{{ finding.title }}<p class="table-sub">{{ finding.description }}</p></td>
+        <td>{{ finding.detector }}</td>
+        <td>{{ finding.score }}</td>
+        <td>{{ finding.status }}</td>
+        <td>{{ finding.detected_at }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="empty-row">No findings recorded yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
