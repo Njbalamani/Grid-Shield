@@ -8,6 +8,7 @@ urlpatterns = [
     path("api/", APIRootView.as_view(), name="api-root"),
     path("api-auth/", include("rest_framework.urls")),
     path("api/accounts/", include("apps.accounts.urls")),
+    path("api/core/", include("apps.core.urls")),
     path("api/assets/", include("apps.assets.urls")),
     path("api/scada/", include("apps.scada.urls")),
     path("api/mqtt/", include("apps.mqtt.urls")),

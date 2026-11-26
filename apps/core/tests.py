@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.ai.services import create_anomaly_finding
 from apps.assets.services import create_asset
@@ -52,3 +53,34 @@ class CoreTests(TestCase):
         incident = create_incident_from_finding(finding)
         self.assertEqual(incident.severity, "critical")
         self.assertEqual(incident.status, "new")
+
+    def test_audit_log_endpoint_requires_admin(self):
+        create_asset(self.organization, "Sensor", "sensor", asset_id="GS-SEN-API")
+        viewer = User.objects.create_user(username="viewer", password="Pass12345!", role="viewer", organization=self.organization)
+        admin = User.objects.create_user(username="admin", password="Pass12345!", role="admin", organization=self.organization)
+        client = APIClient()
+
+        client.force_authenticate(viewer)
+        self.assertEqual(client.get("/api/core/audit-logs/").status_code, 403)
+
+        client.force_authenticate(admin)
+        response = client.get("/api/core/audit-logs/")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(response.data["count"], 1)
+
+    def test_audit_log_endpoint_filters_by_content_type(self):
+        create_asset(self.organization, "Sensor", "sensor", asset_id="GS-SEN-FILTER")
+        admin = User.objects.create_user(username="admin", password="Pass12345!", role="admin", organization=self.organization)
+        client = APIClient()
+        client.force_authenticate(admin)
+
+        response = client.get("/api/core/audit-logs/?content_type_label=assets.industrialasset&action=create")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(response.data["count"], 1)
+        for item in response.data["results"]:
+            self.assertEqual(item["content_type_label"], "assets.industrialasset")
+            self.assertEqual(item["action"], "create")
+
+    def test_api_root_includes_core_endpoint(self):
+        response = self.client.get("/api/")
+        self.assertEqual(response.data["endpoints"]["core"], "/api/core/")

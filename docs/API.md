@@ -38,6 +38,8 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | `GET`, `PUT`, `PATCH`, `DELETE` | `/api/accounts/users/{id}/` | Read: any; write: admin | User detail |
 | `GET`, `POST` | `/api/accounts/organizations/` | Read: any; `POST`: admin | Organization collection |
 | `GET`, `PUT`, `PATCH`, `DELETE` | `/api/accounts/organizations/{id}/` | Read: any; write: admin | Organization detail |
+| `GET` | `/api/core/audit-logs/` | Admin only | Audit trail; filter with `action`, `content_type_label`, `user`, `date_from`, `date_to` |
+| `GET` | `/api/core/audit-logs/{id}/` | Admin only | Single audit record |
 
 ### Assets
 

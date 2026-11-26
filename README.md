@@ -608,6 +608,7 @@ Common conventions:
 | `POST` | `/api/accounts/token/` | Obtain an API token (public) |
 | `GET` | `/api/accounts/me/` | Current user, role, organization, mode, MQTT flag |
 | `GET`, `POST` | `/api/accounts/users/`, `/api/accounts/organizations/` | User and organization collections |
+| `GET` | `/api/core/audit-logs/` | Admin-only audit trail with action, type, user and date filters |
 | `GET`, `POST` | `/api/assets/assets/` | Assets (router under the `/api/assets/` prefix) |
 | `GET` | `/api/assets/assets/summary/` | Asset totals and health distribution |
 | `GET` | `/api/assets/assets/graph/` | Node/edge topology for the 3D view |
