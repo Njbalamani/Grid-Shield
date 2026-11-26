@@ -9,7 +9,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 - Everything else requires an authenticated user. Roles are `admin`, `analyst`, `viewer`.
 - List endpoints use DRF page-number pagination (50 per page): `count`, `next`, `previous`, `results`.
 - Most list endpoints accept `?search=<text>` and `?ordering=<field>`; prefix a field with `-` for descending order.
-- Write and analysis endpoints resolve the target organization in this order: `?organization=<id>`, request body `organization`, the authenticated user's organization, the first organization in the database.
+- Admins may select the target organization with `?organization=<id>` or request body `organization`; analysts and viewers are always scoped to their own organization, and users without an organization have no target context.
 - Validation errors return HTTP 400 with field-keyed arrays; permission failures return 403 `{"detail": "You do not have permission to perform this action."}`.
 - No endpoint sends control commands. MQTT endpoints record and analyze messages only.
 
@@ -40,6 +40,7 @@ Base URL for local development: `http://127.0.0.1:8000`. All paths are relative 
 | `GET`, `PUT`, `PATCH`, `DELETE` | `/api/accounts/organizations/{id}/` | Read: any; write: admin | Organization detail |
 | `GET` | `/api/core/audit-logs/` | Admin only | Audit trail; filter with `action`, `content_type_label`, `user`, `date_from`, `date_to` |
 | `GET` | `/api/core/audit-logs/{id}/` | Admin only | Single audit record |
+| `GET` | `/api/search/` | Any authenticated | Search across assets, findings, incidents, reports, SCADA events and MQTT messages using `q` and optional `limit` |
 
 ### Assets
 

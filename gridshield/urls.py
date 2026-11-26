@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.urls import include, path
 
-from apps.core.views import APIRootView
+from apps.core.views import APIRootView, GlobalSearchView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", APIRootView.as_view(), name="api-root"),
+    path("api/search/", GlobalSearchView.as_view(), name="api-search"),
     path("api-auth/", include("rest_framework.urls")),
     path("api/accounts/", include("apps.accounts.urls")),
     path("api/core/", include("apps.core.urls")),

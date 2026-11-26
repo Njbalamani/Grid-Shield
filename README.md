@@ -599,7 +599,7 @@ Common conventions:
 
 - List responses are paginated with `count`, `next`, `previous`, `results` (50 per page).
 - Most list endpoints support `?search=...` and `?ordering=...`.
-- Ingestion and analysis endpoints resolve the organization from `?organization=`, then request body `organization`, then the user's organization, then the first organization.
+- Ingestion, analysis and search endpoints resolve the organization from `?organization=` or request body `organization` for admins; analysts and viewers are always scoped to their own organization.
 - Errors use standard DRF shapes such as `{"detail": "..."}` with HTTP 400, 401, 403, 404 or 413.
 
 | Method | Path | Purpose |
@@ -609,6 +609,7 @@ Common conventions:
 | `GET` | `/api/accounts/me/` | Current user, role, organization, mode, MQTT flag |
 | `GET`, `POST` | `/api/accounts/users/`, `/api/accounts/organizations/` | User and organization collections |
 | `GET` | `/api/core/audit-logs/` | Admin-only audit trail with action, type, user and date filters |
+| `GET` | `/api/search/` | Cross-domain search across assets, findings, incidents, reports, SCADA events and MQTT messages |
 | `GET`, `POST` | `/api/assets/assets/` | Assets (router under the `/api/assets/` prefix) |
 | `GET` | `/api/assets/assets/summary/` | Asset totals and health distribution |
 | `GET` | `/api/assets/assets/graph/` | Node/edge topology for the 3D view |
@@ -806,7 +807,7 @@ Detailed steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 2. OpenAPI schema publication for the REST API.
 3. Configurable alert routing and notification channels for high-risk incidents.
 4. Expanded SCADA protocol adapters with read-only connectors.
-5. Tenant-isolation enforcement on organization-resolving endpoints.
+5. Configurable field-level redaction rules for audit details and exported reports.
 6. Model drift monitoring and scheduled retraining through Celery beat.
 7. Saved dashboard views and per-operator alert preferences.
 8. Hardened broker profile with authenticated TLS as the shipping default for non-demo deployments.

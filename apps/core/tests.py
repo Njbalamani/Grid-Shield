@@ -84,3 +84,40 @@ class CoreTests(TestCase):
     def test_api_root_includes_core_endpoint(self):
         response = self.client.get("/api/")
         self.assertEqual(response.data["endpoints"]["core"], "/api/core/")
+
+    def test_search_is_scoped_to_analyst_organization(self):
+        other_organization = Organization.objects.create(name="Other Org", slug="other-org")
+        create_asset(self.organization, "Boiler PLC", "plc", asset_id="GS-SEN-SEARCH")
+        create_asset(other_organization, "Boiler Other", "plc", asset_id="GS-SEN-SEARCH-OTHER")
+        analyst = User.objects.create_user(username="analyst", password="Pass12345!", role="analyst", organization=self.organization)
+        client = APIClient()
+        client.force_authenticate(analyst)
+
+        response = client.get(f"/api/search/?q=boiler&organization={other_organization.pk}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["organization"], self.organization.name)
+        names = [item["name"] for item in response.data["results"]["assets"]]
+        self.assertIn("Boiler PLC", names)
+        self.assertNotIn("Boiler Other", names)
+
+    def test_admin_can_search_requested_organization(self):
+        other_organization = Organization.objects.create(name="Other Org", slug="other-org")
+        create_asset(self.organization, "Boiler PLC", "plc", asset_id="GS-SEN-ADMIN-SEARCH")
+        create_asset(other_organization, "Boiler Other", "plc", asset_id="GS-SEN-ADMIN-SEARCH-OTHER")
+        admin = User.objects.create_user(username="admin", password="Pass12345!", role="admin", organization=self.organization)
+        client = APIClient()
+        client.force_authenticate(admin)
+
+        response = client.get(f"/api/search/?q=boiler&organization={other_organization.pk}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["organization"], other_organization.name)
+        names = [item["name"] for item in response.data["results"]["assets"]]
+        self.assertIn("Boiler Other", names)
+        self.assertNotIn("Boiler PLC", names)
+
+    def test_search_rejects_short_queries(self):
+        analyst = User.objects.create_user(username="analyst", password="Pass12345!", role="analyst", organization=self.organization)
+        client = APIClient()
+        client.force_authenticate(analyst)
+        response = client.get("/api/search/?q=x")
+        self.assertEqual(response.status_code, 400)
